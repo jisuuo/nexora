@@ -18,6 +18,7 @@
 | [0012](0012-request-idempotency.md) | 수동 입력 요청은 화면이 만든 키로 중복을 막고, 중복 제출에는 기존 요청을 돌려준다 | 승인됨 |
 | [0013](0013-transitions-work-types-tests.md) | 바로 운영 반영의 출발 단계, 작업 타입 관리 방식, 테스트 실행 장소 | 승인됨 |
 | [0014](0014-record-status-details.md) | 이력의 첫 상태, 필수 메모, 보류 복귀, 변경 주체, 상태 변경 검사 순서 | 승인됨 |
-| [0015](0015-web-gateway-details.md) | Nginx 요청 횟수 제한, 관문 오류의 JSON 모양, 화면 개발 방식, app 주소 찾기, 실제 IP 전달 | 제안됨 |
+| [0015](0015-web-gateway-details.md) | Nginx 요청 횟수 제한, 관문 오류의 JSON 모양, 화면 개발 방식, app 주소 찾기, 실제 IP 전달 | 승인됨 |
+| [0016](0016-web-screens.md) | 화면이 전이 규칙을 아는 방법, 데이터 조회·무효화, 화면 테스트, 백엔드 보완 분리 | 제안됨 |
 
 상태 값: 제안됨 → 승인됨 → (대체됨: ADR-xxxx). 승인은 ADR을 담은 PR의 merge로 한다.

@@ -89,4 +89,24 @@ class WorkStatusTest {
         assertThat(CUSTOMER_REVIEW.requiresMemoTo(PRODUCTION_DEPLOYED)).isFalse();
         assertThat(ON_HOLD.requiresMemoTo(DEVELOPMENT)).isFalse();
     }
+
+    @Test
+    @DisplayName("[정상] 갈 수 있는 상태 목록은 선언 순서이고, 전이 표(canChangeTo)와 항상 같다")
+    void nextStatuses() {
+        assertThat(ANALYSIS.nextStatuses()).containsExactly(DEVELOPMENT, PRODUCTION_DEPLOYED, ON_HOLD);
+        assertThat(CUSTOMER_REVIEW.nextStatuses()).containsExactly(DEVELOPMENT, PRODUCTION_DEPLOYED, ON_HOLD);
+        assertThat(ON_HOLD.nextStatuses()).containsExactly(ANALYSIS, DEVELOPMENT, DEV_SERVER_DEPLOYED, CUSTOMER_REVIEW);
+        // 규칙이 두 군데로 갈라지지 않았는지: 모든 상태에서 목록 = canChangeTo가 참인 상태 (선언 순서)
+        for (WorkStatus from : WorkStatus.values()) {
+            assertThat(from.nextStatuses())
+                    .as("%s 에서 갈 수 있는 상태", from)
+                    .containsExactlyElementsOf(Arrays.stream(WorkStatus.values()).filter(from::canChangeTo).toList());
+        }
+    }
+
+    @Test
+    @DisplayName("[경계] 운영 배포에서 갈 수 있는 상태 목록은 비어 있다 (끝 상태)")
+    void nextStatusesOfProductionDeployedIsEmpty() {
+        assertThat(PRODUCTION_DEPLOYED.nextStatuses()).isEmpty();
+    }
 }

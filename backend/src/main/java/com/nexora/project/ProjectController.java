@@ -33,6 +33,11 @@ public class ProjectController {
         return service.list().stream().map(ProjectResponse::from).toList();
     }
 
+    @GetMapping("/{id}")
+    public ProjectResponse get(@PathVariable Long id) {
+        return ProjectResponse.from(service.get(id));
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProjectResponse register(@Valid @RequestBody RegisterProjectCommand body) {

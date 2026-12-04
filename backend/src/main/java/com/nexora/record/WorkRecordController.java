@@ -65,9 +65,14 @@ public class WorkRecordController {
         }
     }
 
-    /** 나가는 값(봉투): 이력 + 연결된 요청 + 상태 변경 기록(시간순) */
+    /** 나가는 값(봉투): 지금 상태에서 갈 수 있는 상태 하나와 그곳으로 갈 때 메모가 꼭 필요한지 (ADR-0016 결정 2) */
+    public record AllowedNextStatus(WorkStatus status, boolean memoRequired) {
+    }
+
+    /** 나가는 값(봉투): 이력 + 연결된 요청 + 상태 변경 기록(시간순) + 갈 수 있는 상태(선언 순서, 운영 배포는 빈 목록) */
     public record RecordDetailResponse(RecordResponse record, List<RequestResponse> requests,
-                                       List<StatusChangeResponse> statusChanges) {
+                                       List<StatusChangeResponse> statusChanges,
+                                       List<AllowedNextStatus> allowedNextStatuses) {
     }
 
     @PostMapping("/projects/{projectId}/records")
@@ -85,10 +90,14 @@ public class WorkRecordController {
     @GetMapping("/records/{id}")
     public RecordDetailResponse detail(@PathVariable Long id) {
         var d = service.detail(id);
+        var current = d.record().getCurrentStatus();
         return new RecordDetailResponse(
                 RecordResponse.from(d.record()),
                 d.requests().stream().map(RequestResponse::from).toList(),
-                d.statusChanges().stream().map(StatusChangeResponse::from).toList());
+                d.statusChanges().stream().map(StatusChangeResponse::from).toList(),
+                current.nextStatuses().stream()
+                        .map(to -> new AllowedNextStatus(to, current.requiresMemoTo(to)))
+                        .toList());
     }
 
     /** 상태 변경. 성공하면 200과 바뀐 이력(새 상태, 새 버전). 낡은 버전은 409, 규칙 위반은 422 */
