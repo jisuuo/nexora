@@ -25,7 +25,7 @@
 | 요청 (원문) | `MaintenanceRequest` | `maintenance_request` | ADR-0003 |
 | 입구 | `RequestChannel` (MANUAL, EMAIL, MESSENGER) | `maintenance_request.channel` | ADR-0002 |
 | 유지보수 이력 | `WorkRecord` | `work_record` | ADR-0003 |
-| 작업 타입 | `WorkType` | `work_record.work_type` | ADR-0003 |
+| 작업 타입 | `WorkType` (화면에서 추가) | `work_type`, `work_record.work_type_id` | ADR-0003, ADR-0013 |
 | 요청–이력 연결 | `RequestRecordLink` | `request_record_link` | ADR-0003 |
 | 상태 변경 (한 줄) | `StatusChange` | `status_change` | ADR-0004 |
 | 현재 상태 | `WorkRecord.currentStatus` | `work_record.current_status` | ADR-0004 (비정규화) |
@@ -42,14 +42,9 @@
 | 운영 배포 | `PRODUCTION_DEPLOYED` |
 | 보류 | `ON_HOLD` |
 
-## 작업 타입 (`WorkType`) — 초기값, 지수 확인 필요
-| 업무 용어 | 코드 |
-|---|---|
-| 버그 수정 | `BUG_FIX` |
-| 신규 개발 | `NEW_FEATURE` |
-| 리팩터링 | `REFACTORING` |
-| 데이터 수정 | `DATA_FIX` |
-| 기타 | `OTHER` |
+## 작업 타입 (`work_type` 테이블) — ADR-0013
+코드에 고정된 목록이 아니다. 화면에서 추가하고, 이름 바꾸기·삭제는 하지 않는다.
+기본 값(넣은 순서 = 화면 순서): 버그 수정, 신규 개발, 리팩터링, 데이터 수정, 문의 응대, 설정 변경, 배포, 기타
 
 ## 행동 (동사) → 어디에 있나
 | 업무 행동 | API | 코드 위치 |
@@ -58,6 +53,8 @@
 | 프로젝트 목록 | `GET /api/projects` | `project/ProjectService.list` |
 | 요청 접수 (수동 입력, 같은 키 다시 → 200 기존 요청) | `POST /api/projects/{id}/requests` | `request/MaintenanceRequestService.receive` |
 | 프로젝트별 요청 목록 (최신순) | `GET /api/projects/{id}/requests` | `request/MaintenanceRequestService.listByProject` |
+| 작업 타입 목록 | `GET /api/work-types` | `record/WorkTypeService.list` |
+| 작업 타입 추가 (이름 중복 → 409) | `POST /api/work-types` | `record/WorkTypeService.add` |
 | 이력 작성 (요청 연결 포함) | `POST /api/projects/{id}/records` | `record/WorkRecordService.create` |
 | 상태 변경 (반려, 배포, 보류 포함) | `POST /api/records/{id}/status-changes` | `record/StatusChangeService.changeStatus` |
 | 상태 전이 규칙 | — | `record/StatusTransitionPolicy` |
