@@ -1,4 +1,5 @@
 # 전체 실행: cp .env.example .env && docker compose up --build   (ADR-0008)
+# 접속: http://localhost:8080  (Nginx 하나가 화면과 /api를 모두 맡는다, ADR-0006)
 # 주의: docker compose down -v 는 볼륨(이력 데이터)까지 지운다.
 
 name: nexora
@@ -46,6 +47,21 @@ services:
       retries: 12
       start_period: 20s
     # ports 없음: 외부 진입점은 Nginx 하나다(ADR-0006)
+
+  web:
+    build: ./frontend                         # React 빌드 결과 + Nginx 관문 설정을 이미지에 담는다(ADR-0009)
+    ports:
+      - "127.0.0.1:8080:80"                   # 화면과 /api의 유일한 입구. 내 맥북에서만 접속하고 0.0.0.0으로 열지 않는다(ADR-0008)
+    networks: [front]                         # back에는 없다: Nginx가 뚫려도 db에 바로 닿지 못한다
+    # depends_on 없음: web은 app을 기다리지 않는다. app 주소는 요청 때 찾으므로(ADR-0008 #8, ADR-0015)
+    # app이 꺼져 있거나 재시작 중이어도 화면 파일은 계속 나간다.
+    healthcheck:
+      # localhost 대신 127.0.0.1: Nginx는 IPv4만 듣는다
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ > /dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
 
 networks:
   front:
