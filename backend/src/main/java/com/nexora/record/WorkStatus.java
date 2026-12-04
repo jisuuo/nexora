@@ -1,6 +1,7 @@
 package com.nexora.record;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -30,6 +31,11 @@ public enum WorkStatus {
 
     public boolean canChangeTo(WorkStatus to) {
         return TRANSITIONS.get(this).contains(to);
+    }
+
+    /** 지금 상태에서 갈 수 있는 상태 전부(선언 순서). 화면이 버튼을 그릴 때 쓴다. 규칙은 canChangeTo와 같은 표 하나다 */
+    public List<WorkStatus> nextStatuses() {
+        return List.copyOf(TRANSITIONS.get(this)); // EnumSet은 선언 순서로 나온다
     }
 
     /** 메모(왜 바뀌었나)가 꼭 있어야 하는 변경: 반려(고객 검수 → 개발)와 보류로 가는 변경 (ADR-0014 결정 2) */

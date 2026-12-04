@@ -54,6 +54,31 @@ class ProjectApiTest extends ApiTestBase {
     }
 
     @Test
+    @DisplayName("[정상] 프로젝트 하나를 번호로 조회하면 200과 이름을 돌려준다")
+    void getById() {
+        // Given: 등록된 프로젝트
+        String name = unique("D사 조회");
+        long id = ((Number) post("/api/projects", Map.of("name", name)).getBody().get("id")).longValue();
+
+        // When: 번호로 조회
+        var res = get("/api/projects/" + id);
+
+        // Then: 200, 목록에서 보는 것과 같은 모양
+        assertThat(res.getStatusCode().value()).isEqualTo(200);
+        assertThat(res.getBody()).containsEntry("id", (int) id).containsEntry("name", name);
+        assertThat(res.getBody().get("createdAt")).isNotNull();
+    }
+
+    @Test
+    @DisplayName("[거부] 없는 프로젝트 번호로 조회하면 404 NOT_FOUND")
+    void getByIdNotFound() {
+        var res = get("/api/projects/999999999");
+
+        assertThat(res.getStatusCode().value()).isEqualTo(404);
+        assertThat(res.getBody()).containsEntry("code", "NOT_FOUND");
+    }
+
+    @Test
     @DisplayName("[충돌] 같은 이름으로 동시에 20건 등록해도 1건만 생기고, 나머지는 500이 아니라 409")
     void concurrentSameName() throws Exception {
         // Given: 아직 없는 이름

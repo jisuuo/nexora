@@ -224,6 +224,44 @@ class WorkRecordApiTest extends ApiTestBase {
         assertThat(noRecord.getBody()).containsEntry("code", "NOT_FOUND");
     }
 
+    // ---------- 갈 수 있는 상태 (ADR-0016 결정 2) ----------
+
+    private static Map next(String status, boolean memoRequired) {
+        return Map.of("status", status, "memoRequired", memoRequired);
+    }
+
+    @Test
+    @DisplayName("[정상] 이력 상세에 지금 상태에서 갈 수 있는 상태와 메모 필요 여부가 담긴다 (고객 검수 → 개발(메모 O), 운영 배포(메모 X), 보류(메모 O))")
+    void detailHasAllowedNextStatuses() {
+        long id = newRecord();
+        long v = move(id, 0, "DEVELOPMENT", null);
+        v = move(id, v, "DEV_SERVER_DEPLOYED", null);
+        move(id, v, "CUSTOMER_REVIEW", null);
+
+        var d = detail(id);
+
+        // 순서는 WorkStatus 선언 순서 (개발, 운영 배포, 보류)
+        assertThat((List<Map>) d.get("allowedNextStatuses")).containsExactly(
+                next("DEVELOPMENT", true),
+                next("PRODUCTION_DEPLOYED", false),
+                next("ON_HOLD", true));
+        // 기존 필드는 그대로다
+        assertThat(d).containsKeys("record", "requests", "statusChanges");
+        assertThat((Map) d.get("record")).containsEntry("currentStatus", "CUSTOMER_REVIEW");
+    }
+
+    @Test
+    @DisplayName("[경계] 운영 배포 이력은 갈 수 있는 상태가 빈 목록이다 (끝 상태)")
+    void productionDeployedHasNoNextStatuses() {
+        long id = newRecord();
+        move(id, 0, "PRODUCTION_DEPLOYED", null); // 분석 → 운영 배포 (간단한 수정, ADR-0013)
+
+        var d = detail(id);
+
+        assertThat((Map) d.get("record")).containsEntry("currentStatus", "PRODUCTION_DEPLOYED");
+        assertThat((List) d.get("allowedNextStatuses")).isEmpty();
+    }
+
     // ---------- 상태 변경 ----------
 
     @Test
