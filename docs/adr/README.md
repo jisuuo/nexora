@@ -1,0 +1,17 @@
+# Architecture Decision Records
+
+설계 결정마다 한 파일씩 남긴다. 결정은 사람(지수)이 내리고, 근거도 결정한 사람의 말로 적는다.
+
+| 번호 | 제목 | 상태 |
+|---|---|---|
+| [0001](0001-record-decisions-as-adr.md) | 설계 결정을 ADR로 남긴다 | 승인됨 |
+| [0002](0002-week1-scope.md) | 1주차 범위: 프로젝트별 유지보수 이력 관리 | 승인됨 |
+| [0003](0003-request-record-separation.md) | 요청과 이력을 분리하고 N:M으로 연결한다 | 승인됨 |
+| [0004](0004-status-history-and-transaction.md) | 상태 변경은 추가만 하는 이력으로 남기고, 현재 상태와 한 트랜잭션으로 바꾼다 | 승인됨 |
+| [0005](0005-optimistic-lock.md) | 이력의 동시 변경은 낙관적 락(버전 번호)으로 막는다 | 승인됨 |
+| [0006](0006-three-tier-responsibilities.md) | 3-Tier(Web / WAS / DB)로 나누고 티어별 책임을 정한다 | 승인됨 |
+| [0007](0007-tech-stack.md) | 프론트는 React+TS+Vite, WAS는 Spring Boot, DB는 PostgreSQL로 한다 | 승인됨 |
+| [0008](0008-local-infrastructure.md) | 로컬 인프라는 Docker Compose, 외부 진입점은 Nginx 하나 | 승인됨 |
+| [0009](0009-project-structure.md) | 모노레포로 관리하고, 코드는 업무 기준으로 나눈다 | 승인됨 |
+
+상태 값: 제안됨 → 승인됨 → (대체됨: ADR-xxxx). 승인은 ADR을 담은 PR의 merge로 한다.
