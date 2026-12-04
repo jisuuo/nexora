@@ -13,5 +13,7 @@
 | [0007](0007-tech-stack.md) | 프론트는 React+TS+Vite, WAS는 Spring Boot, DB는 PostgreSQL로 한다 | 승인됨 |
 | [0008](0008-local-infrastructure.md) | 로컬 인프라는 Docker Compose, 외부 진입점은 Nginx 하나 | 승인됨 |
 | [0009](0009-project-structure.md) | 모노레포로 관리하고, 코드는 업무 기준으로 나눈다 | 승인됨 |
+| [0010](0010-timeout-ordering.md) | 타임아웃은 안쪽 티어부터 짧게 둔다 | 승인됨 |
+| [0011](0011-db-accounts.md) | DB 계정을 관리자와 앱으로 나누고, 앱에는 필요한 권한만 준다 | 승인됨 |
 
 상태 값: 제안됨 → 승인됨 → (대체됨: ADR-xxxx). 승인은 ADR을 담은 PR의 merge로 한다.
