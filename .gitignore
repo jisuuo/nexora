@@ -7,6 +7,10 @@ backend/.gradle/
 frontend/node_modules/
 frontend/dist/
 
+# E2E(Playwright) 결과: 실패 때의 스크린샷·trace와 HTML 보고서
+frontend/test-results/
+frontend/playwright-report/
+
 # IDE / OS
 .idea/
 .vscode/
