@@ -1,0 +1,4 @@
+# 셸 스크립트는 어느 OS에서 받아도 줄 끝을 LF(\n)로 둔다.
+# Windows git이 CRLF(\r\n)로 바꾸면 컨테이너(리눅스)가 첫 줄을 "#!/bin/sh\r"로 읽어 실행에 실패한다.
+# 대상: db/init/01-create-app-user.sh (ADR-0011)
+*.sh text eol=lf
