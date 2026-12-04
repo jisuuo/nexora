@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: nexora-backend
+  datasource:
+    # 값은 compose가 환경변수로 넣는다(ADR-0008). 비밀번호는 .env에만 있다.
+    url: ${DB_URL:jdbc:postgresql://db:5432/nexora}
+    username: ${DB_USER:nexora}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10        # DB 커넥션 풀. 다 쓰면 다음 요청은 기다린다
+      connection-timeout: 3000     # ADR-0010: 커넥션을 3초 안에 못 얻으면 실패(가장 안쪽, 가장 짧게)
+  jpa:
+    open-in-view: false            # 트랜잭션 밖(화면 렌더링 중)에서 DB를 건드리지 않는다
+    hibernate:
+      ddl-auto: validate           # 스키마는 Flyway가 만든다. JPA는 맞는지만 확인한다(ADR-0008)
+  flyway:
+    enabled: true
+  transaction:
+    default-timeout: 10s           # ADR-0010: DB 3초 < 트랜잭션 10초 < Nginx 30초
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  port: 8080
+  shutdown: graceful               # 종료 신호를 받으면 처리 중인 요청을 마친 뒤 내려간다
+  forward-headers-strategy: native # Nginx가 붙인 X-Forwarded-For로 실제 IP를 안다(ADR-0006)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true

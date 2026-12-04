@@ -1,0 +1,6 @@
+# 로컬 개발 전용(ADR-0008). docker compose가 자동으로 함께 읽는다.
+# 서버에서는 이 파일을 쓰지 않는다: docker compose -f compose.yaml up
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"   # 내 맥북에서만 접속(DBeaver 등). 0.0.0.0으로 열지 않는다
