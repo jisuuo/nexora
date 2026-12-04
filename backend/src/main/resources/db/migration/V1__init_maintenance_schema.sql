@@ -65,7 +65,7 @@ CREATE INDEX ix_status_change_record ON status_change (record_id, changed_at);
 -- 추가만 허용: 지나간 사실을 덮어쓰지 않는다(ADR-0004). 앱 버그로 UPDATE/DELETE가 나가도 DB가 거부한다.
 CREATE FUNCTION reject_status_change_mutation() RETURNS trigger AS $$
 BEGIN
-    RAISE EXCEPTION 'status_change is append-only (ADR-0004)';
+    RAISE EXCEPTION '상태 변경 기록은 추가만 할 수 있습니다. 수정하거나 삭제할 수 없습니다.';
 END;
 $$ LANGUAGE plpgsql;
 
@@ -76,7 +76,7 @@ CREATE TRIGGER trg_status_change_append_only
 -- 요청 원문도 수정 불가(ADR-0003)
 CREATE FUNCTION reject_request_mutation() RETURNS trigger AS $$
 BEGIN
-    RAISE EXCEPTION 'maintenance_request is immutable (ADR-0003)';
+    RAISE EXCEPTION '요청 원문은 수정할 수 없습니다.';
 END;
 $$ LANGUAGE plpgsql;
 
