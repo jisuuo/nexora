@@ -46,3 +46,12 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) throw await toApiError(res)
   return (await res.json()) as T
 }
+
+/** JSON 본문을 POST로 보내는 도우미. 성공이면 응답 JSON, 아니면 ApiError를 던진다. */
+export function postJson<T>(path: string, body: unknown): Promise<T> {
+  return api<T>(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}

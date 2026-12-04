@@ -1,34 +1,25 @@
-import { useEffect, useState } from 'react'
-import { api, ApiError } from './shared/api'
+import { Link, Route, Routes } from 'react-router'
+import ProjectListPage from './features/projects/ProjectListPage'
+import ProjectPage from './features/projects/ProjectPage'
+import RecordDetailPage from './features/records/RecordDetailPage'
+import AppShell from './layout/AppShell'
 
-interface WorkType {
-  id: number
-  name: string
-}
-
-type Status = { kind: 'loading' } | { kind: 'ok'; count: number } | { kind: 'error'; text: string }
-
-/** 연결 확인 화면: 브라우저 → Nginx → WAS → DB가 이어졌는지 작업 타입 개수로 보여 준다. 업무 화면은 T6. */
+/** 화면 3장의 주소 (Nginx가 모르는 주소도 index.html을 주므로, 없는 주소는 여기서 안내한다) */
 export default function App() {
-  const [status, setStatus] = useState<Status>({ kind: 'loading' })
-
-  useEffect(() => {
-    api<WorkType[]>('/api/work-types')
-      .then((types) => setStatus({ kind: 'ok', count: types.length }))
-      .catch((e: unknown) =>
-        setStatus({
-          kind: 'error',
-          text: e instanceof ApiError ? `${e.code}: ${e.message}` : String(e),
-        }),
-      )
-  }, [])
-
   return (
-    <main>
-      <h1>nexora</h1>
-      {status.kind === 'loading' && <p>연결 확인 중…</p>}
-      {status.kind === 'ok' && <p>WAS 연결됨 · 작업 타입 {status.count}개</p>}
-      {status.kind === 'error' && <p>연결 실패 · {status.text}</p>}
-    </main>
+    <Routes>
+      <Route path="/" element={<ProjectListPage />} />
+      <Route path="/projects/:id" element={<ProjectPage />} />
+      <Route path="/records/:id" element={<RecordDetailPage />} />
+      <Route
+        path="*"
+        element={
+          <AppShell screen="없는 화면" updatedAt={0}>
+            <p>없는 화면입니다</p>
+            <Link to="/">프로젝트 목록</Link>
+          </AppShell>
+        }
+      />
+    </Routes>
   )
 }
