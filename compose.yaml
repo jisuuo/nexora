@@ -8,11 +8,15 @@ services:
     image: pgvector/pgvector:pg18        # PostgreSQL 18 + pgvector(ADR-0007)
     environment:
       POSTGRES_DB: nexora
-      POSTGRES_USER: nexora
-      # Fail-Fast: .env에 DB_PASSWORD가 없으면 실행을 거부한다(ADR-0008)
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD를 .env에 설정하세요 (cp .env.example .env)}
+      POSTGRES_USER: nexora                   # 관리자 계정 (ADR-0011)
+      # Fail-Fast: .env에 값이 없으면 실행을 거부한다(ADR-0008)
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?DB_ADMIN_PASSWORD를 .env에 설정하세요 (cp .env.example .env)}
+      # 첫 실행 스크립트가 앱 계정(nexora_app)을 만들 때 쓴다
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?DB_APP_PASSWORD를 .env에 설정하세요 (cp .env.example .env)}
     volumes:
       - nexora-db-data:/var/lib/postgresql   # 컨테이너를 지워도 데이터는 남는다
+      # 볼륨이 비어 있을 때 한 번만 실행: 앱 계정 생성 (ADR-0011)
+      - ./db/init:/docker-entrypoint-initdb.d:ro
     networks: [back]                          # web(Nginx)은 db에 닿을 수 없다
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U nexora -d nexora"]
@@ -25,8 +29,12 @@ services:
     build: ./backend
     environment:
       DB_URL: jdbc:postgresql://db:5432/nexora
-      DB_USER: nexora
-      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD를 .env에 설정하세요 (cp .env.example .env)}
+      # 평소 요청은 앱 계정으로 (ADR-0011)
+      DB_APP_USER: nexora_app
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?DB_APP_PASSWORD를 .env에 설정하세요 (cp .env.example .env)}
+      # 시작할 때 Flyway만 관리자 계정으로 (ADR-0011)
+      DB_ADMIN_USER: nexora
+      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:?DB_ADMIN_PASSWORD를 .env에 설정하세요 (cp .env.example .env)}
     depends_on:
       db:
         condition: service_healthy            # DB가 준비된 뒤에 뜬다

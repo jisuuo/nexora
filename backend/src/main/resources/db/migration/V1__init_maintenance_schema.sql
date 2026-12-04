@@ -73,6 +73,11 @@ CREATE TRIGGER trg_status_change_append_only
     BEFORE UPDATE OR DELETE ON status_change
     FOR EACH ROW EXECUTE FUNCTION reject_status_change_mutation();
 
+-- TRUNCATE(테이블째 비우기)는 줄 단위 트리거를 거치지 않으므로 따로 막는다
+CREATE TRIGGER trg_status_change_no_truncate
+    BEFORE TRUNCATE ON status_change
+    FOR EACH STATEMENT EXECUTE FUNCTION reject_status_change_mutation();
+
 -- 요청 원문도 수정 불가(ADR-0003)
 CREATE FUNCTION reject_request_mutation() RETURNS trigger AS $$
 BEGIN
@@ -83,3 +88,14 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_request_immutable
     BEFORE UPDATE ON maintenance_request
     FOR EACH ROW EXECUTE FUNCTION reject_request_mutation();
+
+-- 앱 계정(nexora_app) 권한: 필요한 것만 준다 (ADR-0011)
+-- 계정 자체는 db/init/01-create-app-user.sh가 만든다.
+-- 삭제(DELETE), TRUNCATE, 테이블·트리거 변경 권한은 주지 않는다.
+-- 새 테이블을 만들면 여기처럼 GRANT를 함께 적어야 한다(빠뜨리면 WAS에서 permission denied).
+GRANT SELECT, INSERT ON project, maintenance_request, request_record_link, status_change TO nexora_app;
+GRANT SELECT, INSERT ON work_record TO nexora_app;
+-- 이력은 상태 변경(현재 상태, 버전, 수정 시각)만 고칠 수 있다 (ADR-0004, ADR-0005)
+GRANT UPDATE (current_status, version, updated_at) ON work_record TO nexora_app;
+-- BIGSERIAL 번호를 받기 위한 권한
+GRANT USAGE ON SEQUENCE project_id_seq, maintenance_request_id_seq, work_record_id_seq, status_change_id_seq TO nexora_app;

@@ -4,8 +4,9 @@ spring:
   datasource:
     # 값은 compose가 환경변수로 넣는다(ADR-0008). 비밀번호는 .env에만 있다.
     url: ${DB_URL:jdbc:postgresql://db:5432/nexora}
-    username: ${DB_USER:nexora}
-    password: ${DB_PASSWORD}
+    # 평소 요청은 앱 계정: 읽기·추가와 이력 상태 수정만 가능 (ADR-0011)
+    username: ${DB_APP_USER:nexora_app}
+    password: ${DB_APP_PASSWORD}
     hikari:
       maximum-pool-size: 10        # DB 커넥션 풀. 다 쓰면 다음 요청은 기다린다
       connection-timeout: 3000     # ADR-0010: 커넥션을 3초 안에 못 얻으면 실패(가장 안쪽, 가장 짧게)
@@ -15,6 +16,9 @@ spring:
       ddl-auto: validate           # 스키마는 Flyway가 만든다. JPA는 맞는지만 확인한다(ADR-0008)
   flyway:
     enabled: true
+    # 테이블·트리거 생성은 관리자 계정으로. 시작할 때 한 번만 쓰고 커넥션 풀에는 넣지 않는다 (ADR-0011)
+    user: ${DB_ADMIN_USER:nexora}
+    password: ${DB_ADMIN_PASSWORD}
   transaction:
     default-timeout: 10s           # ADR-0010: DB 3초 < 트랜잭션 10초 < Nginx 30초
   lifecycle:
