@@ -55,7 +55,9 @@
 | 프로젝트별 요청 목록 (최신순) | `GET /api/projects/{id}/requests` | `request/MaintenanceRequestService.listByProject` |
 | 작업 타입 목록 | `GET /api/work-types` | `record/WorkTypeService.list` |
 | 작업 타입 추가 (이름 중복 → 409) | `POST /api/work-types` | `record/WorkTypeService.add` |
-| 이력 작성 (요청 연결 포함) | `POST /api/projects/{id}/records` | `record/WorkRecordService.create` |
-| 상태 변경 (반려, 배포, 보류 포함) | `POST /api/records/{id}/status-changes` | `record/StatusChangeService.changeStatus` |
-| 상태 전이 규칙 | — | `record/StatusTransitionPolicy` |
-| 동시 변경 충돌 → 409 | — | `record/StatusChangeService` + `common/ApiExceptionHandler` |
+| 이력 작성 (요청 연결 포함, 항상 분석에서 시작) | `POST /api/projects/{id}/records` | `record/WorkRecordService.create` |
+| 프로젝트별 이력 목록 (최근 변경 순) | `GET /api/projects/{id}/records` | `record/WorkRecordService.listByProject` |
+| 이력 상세 (연결된 요청 + 상태 변경 기록) | `GET /api/records/{id}` | `record/WorkRecordService.detail` |
+| 상태 변경 (반려, 배포, 보류 포함) | `POST /api/records/{id}/status-changes` | `record/WorkRecordService.changeStatus` |
+| 상태 전이 규칙, 필수 메모 (규칙 위반 → 422) | — | `record/WorkStatus.canChangeTo`, `requiresMemoTo` |
+| 동시 변경 충돌 → 409 | — | `record/WorkRecordRepository.changeStatusIfVersionMatches` + `common/ApiExceptionHandler` |

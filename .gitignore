@@ -12,3 +12,6 @@ frontend/dist/
 .vscode/
 *.iml
 .DS_Store
+
+# 로컬 작업 계획·브리핑 (커밋하지 않는다. rag-sync로 맥 사이에 동기화)
+.agent/

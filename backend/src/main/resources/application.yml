@@ -24,6 +24,11 @@ spring:
   lifecycle:
     timeout-per-shutdown-phase: 20s
 
+nexora:
+  # 상태 변경 주체(changed_by)로 적는 이름. 로그인이 생기기 전까지 서버 설정값을 쓴다.
+  # 브라우저가 보낸 이름은 믿지 않는다(ADR-0006, ADR-0014 결정 5). 로그인이 생기면 이 자리만 바꾼다.
+  actor: jisu
+
 server:
   port: 8080
   shutdown: graceful               # 종료 신호를 받으면 처리 중인 요청을 마친 뒤 내려간다
