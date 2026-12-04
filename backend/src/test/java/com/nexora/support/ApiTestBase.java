@@ -82,6 +82,11 @@ public abstract class ApiTestBase {
     }
 
     @SuppressWarnings("rawtypes")
+    protected ResponseEntity<Map> get(String path) {
+        return http.get().uri(path).retrieve().toEntity(Map.class);
+    }
+
+    @SuppressWarnings("rawtypes")
     protected ResponseEntity<List> getList(String path) {
         return http.get().uri(path).retrieve().toEntity(List.class);
     }

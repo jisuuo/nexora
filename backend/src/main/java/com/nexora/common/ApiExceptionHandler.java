@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 /**
  * 예외 → HTTP 응답 변환을 한곳에 모은다.
  * 서비스 코드는 HTTP를 모르고 업무 예외만 던진다(티어 안의 계층 분리).
- * 이력 상태 변경의 409(낙관적 락, code가 다름), 422(전이 규칙)는 T4에서 여기에 추가한다.
+ * 이력 상태 변경의 409(낙관적 락, code가 다르고 detail에 현재 상태를 담음)와 422(전이 규칙)도 여기서 바꾼다(ADR-0014).
  */
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -30,6 +30,20 @@ public class ApiExceptionHandler {
     ResponseEntity<ApiError> handleConflict(ConflictException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ApiError(e.getCode(), e.getMessage(), null));
+    }
+
+    /** 낡은 버전(ADR-0005): 화면이 "다른 곳에서 먼저 변경됨"과 현재 상태를 보여 줄 수 있게 detail을 함께 준다 */
+    @ExceptionHandler(VersionConflictException.class)
+    ResponseEntity<ApiError> handleVersionConflict(VersionConflictException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ApiError("VERSION_CONFLICT", e.getMessage(), e.getDetail()));
+    }
+
+    /** 입력 형식은 맞지만 업무 규칙(전이 표)에 없는 변경 (ADR-0014) */
+    @ExceptionHandler(InvalidTransitionException.class)
+    ResponseEntity<ApiError> handleInvalidTransition(InvalidTransitionException e) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT)
+                .body(new ApiError("INVALID_TRANSITION", e.getMessage(), null));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

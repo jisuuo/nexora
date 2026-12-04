@@ -1,7 +1,10 @@
 package com.nexora.request;
 
+import com.nexora.common.BadRequestException;
 import com.nexora.project.ProjectService;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +47,24 @@ public class MaintenanceRequestService {
             var winner = requests.findByChannelAndExternalId(channel, externalId).orElseThrow(() -> e);
             return new ReceiveResult(winner, false);
         }
+    }
+
+    /**
+     * 이력에 연결할 요청들을 확인하고 돌려준다. 이력 업무(record)가 부르는 입구다(다른 업무의 Repository는 직접 쓰지 않는다, ADR-0009).
+     * 하나라도 없거나 다른 프로젝트의 요청이면 400. (DB의 FK는 "프로젝트가 같은지"까지는 확인하지 못한다 — ADR-0014)
+     * 번호는 중복 없이 받는다(Set). 돌려주는 순서는 번호가 작은 것이 먼저다.
+     */
+    @Transactional(readOnly = true)
+    public List<MaintenanceRequest> getAllInProject(Long projectId, Set<Long> ids) {
+        var found = requests.findAllById(ids);
+        var inProject = found.stream()
+                .filter(r -> r.getProjectId().equals(projectId))
+                .sorted(Comparator.comparing(MaintenanceRequest::getId))
+                .toList();
+        if (inProject.size() != ids.size()) {
+            throw new BadRequestException("이 프로젝트의 요청이 아니거나 없는 요청 번호가 있습니다: " + ids);
+        }
+        return inProject;
     }
 
     @Transactional(readOnly = true)
