@@ -2,6 +2,22 @@
 
 업무 흐름을 코드에서 바로 찾기 위한 표다. 코드에서 모르는 이름이 나오면 여기서 찾고, 업무 용어로 코드를 찾을 때도 여기서 시작한다.
 
+## 코드 이름 규칙 (지수 결정 2026-12-04)
+코드 이름의 끝을 보면 그 class가 무슨 일을 하는지 알 수 있다.
+
+| 이름 끝 / 표시 | 무엇 | Java 형태 | 예 |
+|---|---|---|---|
+| `@Entity`가 붙음 | DB 테이블과 매핑하는 데이터. JPA가 저장 후 id를 채워서 record로 못 만든다 | class | `Project`, `MaintenanceRequest` |
+| `…Command` | **들어오는 값**(봉투). 화면이 보낸 JSON을 담는다 | record | `RegisterProjectCommand`, `ReceiveManualCommand` |
+| `…Response` | **나가는 값**(봉투). 화면에 보낼 JSON을 담는다 | record | `ProjectResponse`, `RequestResponse` |
+| `…Controller` | HTTP를 받아 Service에 넘긴다 | class | `ProjectController` |
+| `…Service` | 업무 규칙을 확인하고 저장을 시킨다. **규칙은 여기에 있다** | class | `ProjectService` |
+| `…Repository` | DB에서 찾고 저장한다 | interface | `ProjectRepository` |
+
+- **"Request"는 업무 용어 "유지보수 요청"만 뜻한다.** HTTP로 들어오는 값에는 `Request`를 붙이지 않고 `Command`를 붙인다.
+  - 이유(지수): 봉투 `ReceiveManualRequest`와 요청 그 자체 `MaintenanceRequest`의 이름이 비슷해서 코드를 읽을 때 헷갈렸다.
+- 업무상 바뀌면 안 되는 값은 형태(record/class)가 아니라 **바꾸는 메서드를 만들지 않는 것**으로 막는다. 예: `MaintenanceRequest`에는 원문을 바꾸는 메서드가 없다.
+
 ## 개체 (명사)
 | 업무 용어 | 코드 (Java 클래스 / TS 타입) | DB 테이블 | 근거 |
 |---|---|---|---|
@@ -38,8 +54,10 @@
 ## 행동 (동사) → 어디에 있나
 | 업무 행동 | API | 코드 위치 |
 |---|---|---|
-| 프로젝트 등록 | `POST /api/projects` | `project/ProjectService.register` |
-| 요청 접수 (수동 입력) | `POST /api/projects/{id}/requests` | `request/MaintenanceRequestService.receive` |
+| 프로젝트 등록 (이름 중복 → 409) | `POST /api/projects` | `project/ProjectService.register` |
+| 프로젝트 목록 | `GET /api/projects` | `project/ProjectService.list` |
+| 요청 접수 (수동 입력, 같은 키 다시 → 200 기존 요청) | `POST /api/projects/{id}/requests` | `request/MaintenanceRequestService.receive` |
+| 프로젝트별 요청 목록 (최신순) | `GET /api/projects/{id}/requests` | `request/MaintenanceRequestService.listByProject` |
 | 이력 작성 (요청 연결 포함) | `POST /api/projects/{id}/records` | `record/WorkRecordService.create` |
 | 상태 변경 (반려, 배포, 보류 포함) | `POST /api/records/{id}/status-changes` | `record/StatusChangeService.changeStatus` |
 | 상태 전이 규칙 | — | `record/StatusTransitionPolicy` |
