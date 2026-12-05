@@ -118,13 +118,14 @@ nexora/
 ├── db/init/     앱 계정 생성 (처음 한 번)
 ├── scripts/     test-backend.sh, test-web.sh, test-e2e.sh
 └── docs/
-    ├── adr/                  설계 결정 기록 0001~0016
+    ├── adr/                  설계 결정 기록 0001~0017
     ├── glossary.md           업무 용어 ↔ 코드 이름
     └── engineering_os_plan_design_v01.html   제품·UI 설계안
 ```
 업무 하나를 고칠 때 한 폴더만 보면 되도록 **업무 기준**으로 나눴다. "상태 변경"은 백엔드 `record/`, 프론트 `features/records/`에 있다([ADR-0009](docs/adr/0009-project-structure.md)).
 
 ## 문서
+- **구조와 요청 하나의 경로:** [docs/architecture.md](docs/architecture.md) — 누가 누구에게 닿는가, 상태 변경 요청이 어디서 무엇을 검사하는가
 - **설계 결정(ADR):** [docs/adr](docs/adr/README.md) — 결정마다 맥락, 검토한 대안, 치르는 대가를 남긴다
 - **용어 대응표:** [docs/glossary.md](docs/glossary.md) — 업무 용어로 코드를 찾을 때 여기서 시작한다
 - **제품·UI 설계안:** [docs/engineering_os_plan_design_v01.html](docs/engineering_os_plan_design_v01.html) — 브라우저로 연다
