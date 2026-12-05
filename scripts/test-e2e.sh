@@ -1,5 +1,5 @@
 #!/bin/sh
-# 화면 E2E 테스트(Playwright)를 실제 compose 서버에 돌린다 (ADR-0016 결정 4, .agent/T6-e2e.md).
+# 화면 E2E 테스트(Playwright)를 실제 compose 서버에 돌린다 (ADR-0017, .agent/T6-e2e.md).
 #
 # - 먼저 compose로 전체(db·app·web)를 최신으로 띄우고 healthy까지 기다린다. 이미 떠 있으면 바뀐 것만 다시 만든다.
 # - 테스트는 맥의 Node로 http://localhost:8080 을 연다(Docker 안이 아니다). localhost만 안전한 출처라
